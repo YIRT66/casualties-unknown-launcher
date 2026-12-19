@@ -154,7 +154,7 @@ export function Setup({close}:{close:()=>void}){
             {flag('warmMods','提前加载热门模组')}
           </>}
           {page===4&&<>
-            <p>未知伤亡启动器　v{current} 测试版</p>
+            <p>未知伤亡启动器　v{current} · 正式版</p>
             <div className="setup-notes">
               <p>安装模组时，一并检查和安装所需依赖。</p>
               <p>阅读模组全文翻译，编辑配置时对照原文。</p>

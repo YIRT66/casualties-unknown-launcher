@@ -222,7 +222,7 @@ function App() {
       <footer>
         <div className="status">
           <i className={game.path ? 'ready' : ''}/>{!desktop ? '界面预览' : loading ? '检测游戏中' : game.path ? '游戏已就绪' : game.progress !== null ? 'Steam 下载中' : '尚未安装'}
-          <b/>{game.path ? <span><PuzzlePiece size={16}/>{game.loader || '未安装加载器'} · {loaded} 个模组已启用</span> : <span>CU Launcher v{current} 测试版</span>}
+          <b/>{game.path ? <span><PuzzlePiece size={16}/>{game.loader || '未安装加载器'} · {loaded} 个模组已启用</span> : <span>CU Launcher v{current} · 正式版</span>}
         </div>
         {updateVersion && <button className="link" onClick={()=>{sessionStorage.prefTab='6';go('settings')}}><DownloadSimple/>发现新版 {updateVersion}</button>}
       </footer>

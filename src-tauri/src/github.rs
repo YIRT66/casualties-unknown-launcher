@@ -19,9 +19,14 @@ fn choose(data:&Value,repo:&str)->Res<Option<Value>>{
         .filter_map(|r|{
             let tag=r["tag_name"].as_str()?;
             let v=Version::parse(tag.trim_start_matches('v')).ok()?;
+            if r["prerelease"]==true || !v.pre.is_empty(){return None}
             Some((v,tag,r))
         }).max_by(|a,b|a.0.cmp_precedence(&b.0));
     let Some((v,tag,r))=latest else{return Ok(None)};
+    Ok(Some(release_info(r,repo,tag,&v)?))
+}
+// 单独校验指定的历史发行包时不套用自动更新的稳定版筛选条件。
+fn release_info(r:&Value,repo:&str,tag:&str,v:&Version)->Res<Value>{
     let mut out=json!({"version":v.to_string(),"tag":tag,"newer":v.cmp_precedence(&Version::parse(env!("CARGO_PKG_VERSION"))?).is_gt(),
         "notes":r["body"].as_str().unwrap_or("").chars().take(1200).collect::<String>(),"size":0});
     for a in r["assets"].as_array().into_iter().flatten(){
@@ -36,7 +41,7 @@ fn choose(data:&Value,repo:&str)->Res<Option<Value>>{
         out["url"]=json!(format!("https://github.com/{repo}/releases/download/{tag}/{name}"));
         break
     }
-    Ok(Some(out))
+    Ok(out)
 }
 fn latest(repo:&str)->Res<Option<Value>>{
     let url=format!("https://api.github.com/repos/{repo}/releases?per_page=30");
@@ -75,7 +80,7 @@ fn official_exe(tag:&str)->Res<Option<String>>{
         return Ok(Some(sha.to_ascii_lowercase()))
     }
     // 首版没有单独的校验清单，先核对 GitHub 提供的 ZIP 摘要，再读取其中的主程序。
-    let entry=choose(&json!([d]),ORIGINAL)?.ok_or("未找到 Windows 发行包。")?;
+    let entry=release_info(&d,ORIGINAL,tag,&Version::parse(tag.trim_start_matches('v'))?)?;
     let url=entry["url"].as_str().ok_or("没有可验证的 Windows 发行文件。")?;
     read_exe(&cli,url,entry["size"].as_u64().unwrap_or(0),entry["sha"].as_str().ok_or("缺少校验值。")?)
 }
@@ -137,13 +142,16 @@ mod tests{
     #[test]
     fn release_selection()->Res<()>{
         let list=json!([{"draft":true,"tag_name":"v9.0.0"},{"draft":false,"tag_name":"v0.1.0"},
-          {"draft":false,"tag_name":"v0.2.0-beta.1","prerelease":true,"assets":[
+          {"draft":false,"tag_name":"v0.4.0","prerelease":true},
+          {"draft":false,"tag_name":"v0.3.0-beta.1","prerelease":false},
+          {"draft":false,"tag_name":"v0.2.0","prerelease":false,"assets":[
           {"name":"CU-Server-Windows-x64.zip","size":8},{"name":"CU-Launcher-Windows-x64.zip","size":7300,"digest":format!("sha256:{}","a".repeat(64)),"browser_download_url":"https://example.invalid/file"}]}]);
         let r=choose(&list,"example/test")?.unwrap();
-        assert_eq!(r["version"],"0.2.0-beta.1");
-        assert_eq!(r["url"],"https://github.com/example/test/releases/download/v0.2.0-beta.1/CU-Launcher-Windows-x64.zip");
+        assert_eq!(r["version"],"0.2.0");
+        assert_eq!(r["url"],"https://github.com/example/test/releases/download/v0.2.0/CU-Launcher-Windows-x64.zip");
         assert_eq!(r["newer"],true);
         assert!(choose(&json!([]),"example/test")?.is_none());
+        assert!(choose(&json!([list[0],list[2],list[3]]),"example/test")?.is_none());
         assert_eq!(choose(&json!([list[1]]),"example/test")?.unwrap()["newer"],false);
         Ok(())
     }

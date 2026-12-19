@@ -1,4 +1,4 @@
-# 未知伤亡启动器 0.1.1 测试版
+# 未知伤亡启动器 0.1.1 正式版
 
 原作者 [朱翎](https://github.com/YIRT66)　·　[下载 Windows 客户端](https://github.com/YIRT66/casualties-unknown-launcher/releases)
 
@@ -102,7 +102,7 @@ return {
 
 运营者使用单独的 CU-Server-Windows-x64.zip。双击 setup.cmd 填一次公网地址，发出生成的 players-*.zip，再启动 start.cmd。部署细节见服务器包里的「部署说明.md」。没有服务器地址时本机功能仍可使用。
 
-启动器从 GitHub Releases 检查更新，资源服务器提供游戏版本、加载器、模组和可选的微软翻译转发。可在「设置 → 服务器与更新」关闭自动检查或手动检查。测试版可接收公开预发布版本。提示更新后，可下载并校验 GitHub 提供的 SHA-256。选择保存位置，解压到新目录并复制原来的 server.txt。不会在后台替换正在运行的程序。
+启动器从 GitHub Releases 检查更新，资源服务器提供游戏版本、加载器、模组和可选的微软翻译转发。可在「设置 → 服务器与更新」关闭自动检查或手动检查。正式版只接收稳定版本更新，跳过草稿和预发布版本。提示更新后，可下载并校验 GitHub 提供的 SHA-256。选择保存位置，解压到新目录并复制原来的 server.txt。不会在后台替换正在运行的程序。
 
 发布时将公开仓库的 owner/repo 写入源码根目录 github.txt 后再构建。发行标签用 v0.1.1 这样的版本号，同一次构建的 CU-Launcher-Windows-x64.zip 和 SHA256SUMS.txt 一起上传，服务器包留在本机。检测范围是最近 30 个公开发行版，未发布时不提示更新。
 

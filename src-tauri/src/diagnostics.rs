@@ -187,7 +187,7 @@ fn write_zip(game:&Game,data:&Value,logs:bool,mods:bool,dest:&Path)->Res<()>{
     let temp=tempfile::NamedTempFile::new_in(dest.parent().ok_or("保存路径无效。")?)?;
     let mut zip=zip::ZipWriter::new(temp.reopen()?);
     let opt=zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    let mut summary=format!("未知伤亡启动器 {} 测试版\r\n版本　{}\r\n构建　{}\r\n加载器　{}\r\n系统　Windows {}\r\n\r\n最近启动记录（Unix 时间，秒）\r\n",env!("CARGO_PKG_VERSION"),clean(&game.name),game.build,game.loader,std::env::consts::ARCH);
+    let mut summary=format!("未知伤亡启动器 {} 正式版\r\n版本　{}\r\n构建　{}\r\n加载器　{}\r\n系统　Windows {}\r\n\r\n最近启动记录（Unix 时间，秒）\r\n",env!("CARGO_PKG_VERSION"),clean(&game.name),game.build,game.loader,std::env::consts::ARCH);
     for run in data["runs"].as_array().unwrap(){
         summary+=&format!("{}  {}  {}  {} 秒\r\n",run["time"],run["mode"].as_str().unwrap_or(""),clean(run["text"].as_str().unwrap_or("")),run["seconds"].as_u64().unwrap_or(0));
     }

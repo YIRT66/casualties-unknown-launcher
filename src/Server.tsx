@@ -44,7 +44,7 @@ export function ServerSettings({task}:{task:Task}){
   }
   useEffect(()=>{if(desktop && auto && repo)checkUpdates()},[])
   return <>
-    <div className="setting"><div><h3>启动时自动检查更新</h3><p>当前版本 {current} 测试版 · GitHub Releases{repo?' · '+repo:''}</p></div>
+    <div className="setting"><div><h3>启动时自动检查更新</h3><p>当前版本 {current} 正式版 · GitHub Releases{repo?' · '+repo:''}</p></div>
       <Toggle label="自动检查更新" on={auto} change={()=>{localStorage.autoUpdate=String(!auto);setAuto(!auto)}}/></div>
     <div className="tools wrap"><button className="primary" disabled={checking||!repo} onClick={checkUpdates}>{checking?'正在检查…':'检查更新'}</button><GitHubLink task={task}/></div>
     <p>{info||(!repo?'更新仓库将在首次发布时启用。':'')}</p>

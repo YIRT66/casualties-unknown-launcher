@@ -298,7 +298,7 @@ export function Settings({task,preference,minimize,motionOn,go,game}:Actions) {
     {page===6 && <ServerSettings task={task}/>}
     {page===7 && <PreferencesBackup task={task}/>}
     {page===8 && <>
-      <div className="about-product"><img src="/mark.png" alt=""/><div><h3>未知伤亡启动器</h3><p>版本 {current}　·　测试版</p></div></div>
+      <div className="about-product"><img src="/mark.png" alt=""/><div><h3>未知伤亡启动器</h3><p>版本 {current}　·　正式版</p></div></div>
       <div className="author-profile"><img src="/author.jpg" alt="作者头像"/>
         <div><p>原作者</p><h3>朱翎</h3><p>@YIRT66</p></div>
         <GitHubLink author task={task}/>
