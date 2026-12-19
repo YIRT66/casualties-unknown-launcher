@@ -1,3 +1,4 @@
+import {translate} from './translator.mjs'
 import { createServer } from 'node:http'
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, lstatSync, writeFileSync } from 'node:fs'
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
@@ -67,6 +68,7 @@ export function create(){
   return createServer(async(req,res)=>{
     try{
       res.setHeader('X-Content-Type-Options','nosniff')
+      if(req.method==='POST'&&req.url==='/v1/translate')return await translate(req,res,json)
       if(!['GET','HEAD'].includes(req.method))return json(res,405,'{}')
       const path=new URL(req.url,'http://localhost').pathname
       if(path==='/health')return json(res,200,JSON.stringify({ok:true,files:index.size}))

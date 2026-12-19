@@ -8,9 +8,13 @@ use serde::Serialize;
 struct Progress<'a>{label:&'a str,done:u64,total:u64}
 
 pub fn client() -> Res<Client> {
-    Ok(Client::builder().https_only(true).user_agent(concat!("CULauncher/",env!("CARGO_PKG_VERSION")," (Windows)"))
+    static SHARED:std::sync::OnceLock<Client>=std::sync::OnceLock::new();
+    if let Some(client)=SHARED.get(){return Ok(client.clone())}
+    let client=Client::builder().https_only(true).user_agent(concat!("CULauncher/",env!("CARGO_PKG_VERSION")," (Windows)"))
         .connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(360))
-        .redirect(reqwest::redirect::Policy::limited(5)).build()?)
+        .redirect(reqwest::redirect::Policy::limited(5)).build()?;
+    let _=SHARED.set(client.clone());
+    Ok(client)
 }
 
 // 只在 GET 尚未收到响应时重试一次。权限、限流、内容及校验错误直接交给调用方。

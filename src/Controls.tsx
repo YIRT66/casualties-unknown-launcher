@@ -52,13 +52,13 @@ export function ColorChoices({change}:{change:(c:string)=>void}){
     <label className="custom-tint" title="自定义主题色"><input type="color" aria-label="自定义主题色" value={color} onChange={e=>change(e.target.value)}/></label></div>
 }
 export function Segmented({label,values,value,change}:{label:string;values:string[][];value:string;change:(s:string)=>void}){
-  return <div className="segment" aria-label={label}>{values.map(([key,name])=><button key={key} aria-pressed={key===value} onClick={()=>change(key)}>{name}</button>)}</div>
+  return <div className="segment" aria-label={label}>{values.map(([key,name])=><button type="button" key={key} aria-pressed={key===value} onClick={()=>change(key)}>{name}</button>)}</div>
 }
 export function Toggle({label,on,change}:{label:string;on:boolean;change:()=>void}){
   const start=useRef<number|undefined>(undefined)
   const skip=useRef(false)
   const [drag,offset]=useState<number>()
-  return <button role="switch" className="toggle" aria-label={label} aria-checked={on}
+  return <button type="button" role="switch" className="toggle" aria-label={label} aria-checked={on}
     onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current=e.clientX;skip.current=false}}
     onPointerMove={e=>{if(start.current!==undefined && Math.abs(e.clientX-start.current)>3)offset(Math.max(0,Math.min(18,(on?18:0)+e.clientX-start.current)))}}
     onPointerCancel={()=>{start.current=undefined;offset(undefined)}}

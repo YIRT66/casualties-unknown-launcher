@@ -1,8 +1,12 @@
 {
   "name": "cu-launcher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
+  "imports": {
+    "#ui/jsx-runtime": "./src/jsx-runtime.ts",
+    "#ui/jsx-dev-runtime": "./src/jsx-dev-runtime.ts"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 43217 --strictPort",
     "build": "tsc --noEmit && vite build",
@@ -16,6 +20,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@tauri-apps/api": "^2.9.0",
     "motion": "^12.23.0",
+    "opencc-js": "^1.4.2",
     "quickjs-emscripten-core": "^0.32.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

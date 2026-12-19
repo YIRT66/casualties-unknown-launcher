@@ -13,6 +13,11 @@ mod skins;
 mod upstream;
 mod diagnostics;
 mod github;
+mod releases;
+mod portable;
+mod tray;
+mod translation;
+mod mod_batch;
 
 use games::Game;
 use packs::Package;
@@ -25,6 +30,7 @@ type Reply<T> = Result<T,String>;
 #[derive(Default)]
 struct State {
     catalog: Mutex<Vec<Package>>,
+    pending: Mutex<Option<portable::Pending>>,
     write_lock: Mutex<()>,
 }
 
@@ -60,8 +66,12 @@ async fn with_lock<T:Send+'static>(app:AppHandle,f:impl FnOnce(&AppHandle)->Res<
 }
 
 #[tauri::command]
-async fn inventory(app:AppHandle)->Reply<Vec<Game>> {
-    run(move||Ok(games::inventory(&local_dirs(&app)?))).await
+async fn inventory(app:AppHandle)->Reply<Vec<serde_json::Value>> {
+    run(move||games::inventory(&local_dirs(&app)?).into_iter().map(|g|{
+        let mut data=serde_json::to_value(&g)?;
+        if g.path.is_some(){data["manifest"]=serde_json::json!(games::steam_manifest(&g.id))}
+        Ok(data)
+    }).collect()).await
 }
 #[tauri::command]
 async fn game_action(app:AppHandle,id:String,action:String,options:Option<games::Options>)->Reply<()>{
@@ -163,6 +173,32 @@ async fn bundle_action(app:AppHandle,id:String,action:String,configs:bool)->Repl
     with_lock(app,move|app|bundles::action(&find(app,&id)?,&action,configs)).await
 }
 #[tauri::command]
+async fn pack_export(app:AppHandle,id:String,options:portable::Options)->Reply<bool>{
+    with_lock(app,move|app|portable::export(app,&find(app,&id)?,options)).await
+}
+#[tauri::command]
+async fn pack_open(app:AppHandle)->Reply<Option<serde_json::Value>>{
+    with_lock(app,portable::open).await
+}
+#[tauri::command]
+async fn pack_import(app:AppHandle,id:String,token:String,configs:bool)->Reply<Option<String>>{
+    with_lock(app,move|app|portable::import(app,&id,&token,configs)).await
+}
+#[tauri::command]
+async fn steam_news_page()->Reply<()>{
+    run(||{open::that("https://store.steampowered.com/news/app/4576490")?;Ok(())}).await
+}
+#[tauri::command]
+async fn game_news()->Reply<serde_json::Value>{ run(releases::news).await }
+#[tauri::command]
+async fn batch_download(app:AppHandle,requests:Vec<releases::Request>,server:String)->Reply<Vec<serde_json::Value>>{
+    with_lock(app,move|app|releases::batch(app,requests,&server)).await
+}
+#[tauri::command]
+async fn clone_game(app:AppHandle,id:String,name:String)->Reply<Option<String>>{
+    with_lock(app,move|app|releases::duplicate(app,&id,&name)).await
+}
+#[tauri::command]
 async fn steam_console()->Reply<()>{
     run(||{open::that("steam://open/console")?;Ok(())}).await
 }
@@ -238,7 +274,14 @@ async fn official_demo()->Reply<()>{
 
 fn main() {
     tauri::Builder::default().manage(State::default())
-        .invoke_handler(tauri::generate_handler![inventory,game_action,github_release,game_diagnostics,export_diagnostics,add_game,catalog,preview,install,toggle_mod,import_mod,mod_info,mod_config,save_list,save_action,official_demo,nexus_catalog,nexus_detail,nexus_endorse,nexus_community,nexus_page,nexus_files,nexus_install,nexus_account,nexus_credentials,server_feed,server_install,bundle_action,steam_console,skin_info,skin_action,upstream_file])
+        .manage(tray::TrayState::default())
+        .setup(|app| {
+            // 托盘创建失败也允许启动，关闭按钮仍可正常退出。
+            let _ = tray::install(app.handle());
+            Ok(())
+        })
+        .on_window_event(tray::window_event)
+        .invoke_handler(tauri::generate_handler![tray::tray_options,translation::translate_public,translation::microsoft_translate,mod_batch::install_mod_batch,mod_batch::known_dependencies,pack_export,pack_open,pack_import,batch_download,steam_news_page,game_news,clone_game,inventory,game_action,github_release,game_diagnostics,export_diagnostics,add_game,catalog,preview,install,toggle_mod,import_mod,mod_info,mod_config,save_list,save_action,official_demo,nexus_catalog,nexus_detail,nexus_endorse,nexus_community,nexus_page,nexus_files,nexus_install,nexus_account,nexus_credentials,server_feed,server_install,bundle_action,steam_console,skin_info,skin_action,upstream_file])
         .run(tauri::generate_context!()).expect("启动器初始化失败");
 }
 

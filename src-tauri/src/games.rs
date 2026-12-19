@@ -55,6 +55,15 @@ fn field<'a>(text: &'a str, name: &str) -> impl Iterator<Item = &'a str> {
     })
 }
 
+pub(crate) fn steam_manifest(id:&str)->Option<String>{
+    if !APP_IDS.contains(&id){return None}
+    for dir in libraries(){
+        let Ok(acf)=fs::read_to_string(dir.join(format!("appmanifest_{id}.acf"))) else{continue};
+        if let Some(m)=field(&acf,"manifest").next(){return Some(m.to_owned())};
+    }
+    None
+}
+
 fn libraries() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
     let default = std::env::var_os("ProgramFiles(x86)").map(|p| PathBuf::from(p).join("Steam"));
@@ -77,7 +86,7 @@ pub fn is_game(path: &Path) -> bool {
         && path.join("UnityPlayer.dll").is_file()
 }
 
-fn inspect(game: &mut Game) {
+pub(crate) fn inspect(game: &mut Game) {
     let Some(root) = game.path.as_ref() else {return};
     let data = root.join("CasualtiesUnknown_Data");
     let cml = data.join("Managed/CasualtiesLoader.dll").is_file()
@@ -125,10 +134,21 @@ fn steam_game(dirs: &[PathBuf], id: &str) -> Game {
 pub fn inventory(local: &[PathBuf]) -> Vec<Game> {
     let dirs=libraries();
     let mut games=APP_IDS.iter().map(|id|steam_game(&dirs,id)).collect::<Vec<_>>();
+    let portable=crate::portable::adjacent();
+    if let Some((path,name,id))=portable.clone(){
+        let mut game=Game{id,name,path:Some(path),build:String::new(),loader:String::new(),progress:None,mods:vec![]};
+        inspect(&mut game);games.insert(0,game)
+    }
     for (i,root) in local.iter().enumerate() {
+        if portable.as_ref().is_some_and(|(p,_,_)|p==root){continue}
         if !is_game(root) {continue}
         let mut game=Game {id:format!("local-{i}"),name:root.file_name().unwrap_or_default().to_string_lossy().into_owned(),
             path:Some(root.to_owned()),build:String::new(),loader:String::new(),progress:None,mods:vec![]};
+        if root.file_name().is_some_and(|n|n=="Game"){
+            if let Some(dir)=root.parent().filter(|dir|dir.join("cu-pack.json").is_file()){
+                game.name=dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            }
+        }
         inspect(&mut game);
         games.push(game);
     }

@@ -1,0 +1,156 @@
+/* 只在内容切换时播放，窗口、导航和滚动槽始终占据相同位置。 */
+@keyframes cu-page{from{opacity:.38}to{opacity:1}}
+@keyframes cu-section{from{opacity:.34;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes cu-focus{from{opacity:.55;scale:.985}to{opacity:1;scale:1}}
+.app main,.app .mod-full,.app .local-detail,.app .plugin-editor{animation:cu-page .24s ease-out}
+.app .cu-transition,.app .settings-page.cu-transition,.app .home .launch-group,.app .home h1{animation:cu-section .26s cubic-bezier(.22,.76,.24,1)}
+.app .pref-layout aside button.active,.app .tabs .on{animation:cu-focus .21s ease-out}
+.app .panel>.scroll,.app .mod-scroll{scrollbar-gutter:stable}
+.app .panel .detail-tabs{display:flex;flex-wrap:wrap;position:static;background:transparent;backdrop-filter:none;border:0;padding:0;margin:3px 0 20px;gap:6px}
+.app .mod-full .detail-tabs button{padding:8px 17px;font-size:14px;border-radius:18px;min-height:35px}
+.app .mod-full .detail-tabs .on{color:var(--fg);background:rgb(var(--soft)/.095);font-weight:600}
+.app .mod-full .summary{border:0;padding:0;color:var(--fg);font-weight:500;line-height:1.65}
+.app .mod-full .mod-text{font-size:14px;line-height:1.85}
+.app .mod-full .filmstrip:empty,.app [hidden]{display:none!important}
+.app .mod-full .filmstrip button,.app .gallery button,.app .feature-image{border-radius:13px;background:rgb(var(--soft)/.05)}
+.app .mod-full .feature-image img{object-fit:contain}
+.app .mod-full .setting>.tools{max-width:48%;justify-content:flex-end}
+.app .mod-full .detail-body{min-height:130px}
+.app .cache-warning,.app .subtle{color:var(--second);font-size:13px;line-height:1.65}
+.app .panel .version-row .details h3 small{margin-left:0}
+.app .panel .version-row .details p{white-space:nowrap}
+.app .panel .version-row .tools{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.app .panel .version-row .icon{min-height:36px}
+.app .panel .version-row{gap:12px;padding:14px 16px}
+.app .panel .version-row .details{min-width:120px}
+.app .heading h2{letter-spacing:-.025em}
+.app .version-tabs{margin:0 0 17px;gap:6px;flex-wrap:wrap}
+.app .version-tabs button{font-size:14px;padding:9px 16px}
+.app .version-tabs .on{font-weight:600}
+.app .panel .version-row small,.app .tools .small{font:12px var(--ui);color:var(--second)}
+.app .version-row .choice-box,.app .choice-box{flex:none;border:1.5px solid var(--track);width:21px;height:21px;border-radius:7px;color:var(--action-label)}
+.app .choice-box[aria-checked=true]{border-color:var(--action);background:var(--action)}
+.app .pack-list{display:grid;gap:5px;max-height:26vh;overflow:auto;scrollbar-width:thin;margin:12px 0}
+.app .pack-list button{border-radius:10px;text-align:left;justify-content:flex-start;white-space:normal;font-size:13px;overflow-wrap:anywhere;padding:9px 12px;background:rgb(var(--soft)/.04)}
+.app .pack-list button[aria-pressed=true]{background:var(--active)}
+.app .pack-list button svg{flex:none;color:var(--mint)}
+.app .panel .batch-bar{margin:4px 0 12px}
+.app dialog:has(.install-form,.pack-options,.notes-sheet){width:min(540px,90vw);scrollbar-width:thin}
+.app dialog .setting{padding:11px 0;min-height:48px}
+.app dialog .setting h3{font-size:14px}
+.app dialog .setting p{margin-top:3px}
+.app dialog .buttons{gap:8px;flex-wrap:wrap}
+.app dialog .heading{position:relative;gap:6px}
+.app dialog .heading h3{font-size:19px;max-width:88%;overflow-wrap:anywhere}
+.app dialog p,.app .notes-sheet{font-size:13px}
+.app dialog .field{margin-top:16px}
+.app dialog .section-title{font-size:14px;margin:16px 0 8px}
+.app .notes-sheet{max-height:56vh;overflow:auto;scrollbar-width:thin;user-select:text}
+.app .notes-sheet article{padding:12px 0 14px}
+.app .notes-sheet p,.app .pack-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.app .notes-sheet h3{font-size:16px}
+.app .notes-sheet summary{cursor:pointer;font-weight:600;padding:10px 0;line-height:1.6}
+.app .notes-sheet small,.app .pack-fingerprint{color:var(--second);font-size:12px;overflow-wrap:anywhere;user-select:text}
+.app .notes-sheet details p{margin-bottom:12px}
+.app .prep-summary{background:var(--active);padding:12px 14px;border-radius:12px;margin:10px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.app .pack-options input,.app .install-form input{font-size:14px}
+.app input[type=checkbox]{width:17px;height:17px;min-height:0;accent-color:var(--action)}
+.app .line-fields{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.app .line-fields input{min-width:0}
+.app .line-fields input:first-child{flex:0 1 34%}
+.app .line-fields input:nth-child(2){flex:1}
+.app .panel .notes-button{white-space:nowrap}
+.app .panel .version-row .details .build-meta{font:12px var(--ui);color:var(--mint);padding:0}
+.app .source-info{font-size:13px;line-height:1.7;color:var(--second);margin-bottom:12px}
+.app .inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.app .verify-state{border-radius:12px;background:rgb(var(--soft)/.045);padding:12px 16px;margin:16px 0}
+.app .verify-state p{overflow-wrap:anywhere;user-select:text}
+@media(max-width:970px){.app .panel .version-row{padding:12px;gap:9px}.app .panel .version-row .outline,.app .panel .version-row .primary{padding-inline:10px}.app .version-tabs button{padding-inline:12px}.app .version-row .game-tile{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition:none!important;animation:none!important}}
+.app .cu-menu[popover]{margin:0;inset:auto}
+.app dialog[open]{animation:cu-page .18s ease-out}
+.app .line-fields:has(.subtle) .subtle{flex:1;overflow-wrap:anywhere}
+.app .line-fields:has(input:only-child) input{flex:1}
+.app .panel .version-row:has(.selected) .selected{padding-inline:9px}
+.app .pack-options .field textarea{min-height:58px}
+.app dialog:has(.pack-options,.install-form) section{display:flex;flex-direction:column;max-height:calc(86vh - 2px);padding-bottom:0}
+.app dialog:has(.pack-options,.install-form) section>.heading{flex:none}
+.app dialog section>:is(.pack-options,.install-form){overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--track) transparent;padding-right:10px;margin-right:-10px}
+.app dialog section>:is(.pack-options,.install-form)>.buttons{position:sticky;bottom:0;z-index:1;background:var(--surface);padding:14px 0 18px;margin-top:7px}
+.app dialog .pack-options>.setting{min-height:46px;padding-block:8px}
+.app dialog .pack-options .bar{margin:8px 0 4px}
+.app dialog .pack-options .field{margin:10px 0}
+.app dialog .pack-options .pack-list{margin:5px 0 0}
+.app dialog .pack-options .pack-list button{min-height:35px}
+.app dialog:has(.notes-sheet) .notes-sheet{overscroll-behavior:contain}
+.app .install-form .cu-choice{width:auto}
+.app .detail-tabs button{transition:background .18s,color .18s}
+.app .detail-tabs .on{border:0}
+.app .panel .mod-full .summary{border:0}
+.app .mod-full .filmstrip:has(>button[hidden]:only-child){display:none}
+.app dialog .pack-options .buttons,.app dialog .install-form .buttons{flex-shrink:0}
+@media(max-height:620px){.app dialog:has(.install-form,.pack-options) section{padding-top:15px}.app dialog .heading{margin-bottom:10px}.app dialog section>:is(.pack-options,.install-form)>.buttons{padding:8px 0 14px}}
+.app .busy:has(.transfer-status){width:min(430px,75vw);padding:28px 36px;gap:16px}
+.app .transfer-status{width:100%;display:grid;gap:8px;text-align:left}
+.app .transfer-status>div{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.app .transfer-status span,.app .transfer-status small,.app .busy .link{font:13px var(--ui);color:var(--second)}
+.app .transfer-status b{font:600 16px var(--ui);font-variant-numeric:tabular-nums}
+.app .busy .link svg{font-size:16px}
+.app .transfer-status progress{display:block;border:0;border-radius:12px;overflow:hidden;height:8px;appearance:none;background:var(--track)}
+.app .transfer-status progress::-webkit-progress-bar{background:rgb(var(--soft)/.075)}
+.app .transfer-status progress::-webkit-progress-value{border-radius:12px;background:var(--action);transition:width .12s linear}
+.app .transfer-status progress:indeterminate{animation:cu-pending 1.3s infinite ease-in-out;background:linear-gradient(90deg,var(--track),var(--action),var(--track)) 0/200% 100%}
+@keyframes cu-pending{to{background-position:200%}}
+.app .public-text,.app .public-text>span:first-child{word-break:normal;overflow-wrap:anywhere;white-space:pre-line;user-select:text}
+.app .translation-actions{display:inline-flex;align-items:center;flex-wrap:wrap;vertical-align:middle;gap:6px;color:var(--second);font-size:12px;margin-inline-start:8px}
+.app .translation-actions button.link{font-size:13px;gap:4px;padding:2px 4px;margin:0;line-height:1.6}
+.app .local-help{font-size:13px;line-height:1.7;color:var(--second);margin-block:4px}
+.app .local-help summary{cursor:pointer;width:fit-content;font-size:12px}
+.app .thunder-summary{font-size:13px;line-height:1.65;color:var(--second)}
+.app .local-caption{display:inline-grid;gap:4px;max-width:100%;overflow-wrap:anywhere;user-select:text}
+.app .local-caption>small{display:block;margin:0;white-space:pre-wrap;font:12px/1.55 var(--ui);color:var(--second)}
+.app .glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:15px;padding-block:15px}
+.app .compact-line>div:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:955px){.app nav{gap:17px}.app nav button{font-size:14px;gap:5px}.app .window-controls{gap:1px}.app .window-controls .quick-theme{margin-right:3px}.app .window-controls button{width:32px}}
+
+/* 白色主题保留首页风景，内页底色和深色模式分别保存。 */
+:root[data-theme=light]{color-scheme:light}
+[data-theme=light] .app :is(.outline,.cu-choice,.search,.segment,.quick-theme){background:#f6f7f9;border-color:#e7e9ec}
+[data-theme=light] .app :is(.outline,.cu-choice):enabled:hover{background:#eef1f4;border-color:#dfe3e7}
+[data-theme=light] .app :is(input:not([type=range],[type=color],[type=checkbox]),textarea){background:#fff;border-color:#dfe2e7}
+[data-theme=light] .app .search{border:1px solid #e7e9ec;border-radius:10px}
+[data-theme=light] .app .search input{border:0;background:transparent;min-height:34px}
+.app .mods-panel .search input{width:clamp(188px,19vw,270px)}
+[data-theme=light] .app :is(.row:not(.chosen),.version-summary,.save-card,.metrics div,.plan>div,.emblem){background:#f8f9fa}
+[data-theme=light] .app .row:not(.chosen):hover{background:#f2f5f7}
+[data-theme=light] .app .segment button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #19263b19;color:var(--mint)}
+[data-theme=light] .app .pref-layout aside button.active{background:color-mix(in srgb,var(--mint) 8%,white);color:var(--mint)}
+[data-theme=light] .app :is(.cu-menu,dialog,.busy){background:#fff;box-shadow:0 14px 45px #24314a1f,0 1px 5px #24314a0c}
+.app .translation-actions .cu-choice{font-size:12px;min-height:29px;border-radius:8px;padding:0 9px;gap:8px}
+.app .article-translation{display:flex;margin:12px 0 18px;gap:9px;min-height:32px}
+.app .article-translation .link{font-weight:600}
+.app .article-translation [role=status]{line-height:1.6;overflow-wrap:anywhere}
+.app .dependency-plan{display:grid;gap:12px;padding-top:8px;min-width:0}
+.app .dependency-plan>p{font-size:13px;margin:0}
+.app .dep-line{display:flex;align-items:center;gap:12px;background:rgb(var(--soft)/.04);border-radius:12px;padding:13px}
+.app .dep-line>svg{color:var(--mint);width:21px;height:21px;flex:none}
+.app .dep-line>div{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere;font-size:14px}
+.app .dep-line strong{font-weight:600}
+.app .dependency-plan small{font-size:12px;color:var(--second);line-height:1.55}
+.app .dep-line .cu-choice{width:100%;max-width:100%;margin-top:4px}
+.app .dependency-plan .buttons{flex-wrap:wrap;align-items:center;margin-top:4px}
+.app .dependency-plan .buttons small{flex:1;min-width:145px}
+html:is(:lang(ru),:lang(en)) .app .pref-layout aside button{height:auto;min-height:clamp(35px,6vh,48px);padding-block:8px;text-align:left;line-height:1.32;white-space:normal}
+html:is(:lang(ru),:lang(en)) .app .pref-layout aside button svg{flex:none}
+html:is(:lang(ru),:lang(en)) .app .setting>div:first-child{overflow-wrap:anywhere}
+@media(max-width:1080px){
+  html:is(:lang(ru),:lang(en)) .app nav{gap:14px;left:47%}
+  html:is(:lang(ru),:lang(en)) .app nav button{font-size:13px;gap:5px}
+  html:is(:lang(ru),:lang(en)) .app .pref-layout aside button{font-size:13px}
+}
+.app .auto-translate{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;line-height:1.5;color:var(--second)}
+.app .auto-translate .toggle{zoom:.78}
+.app .article-translation .auto-translate{margin-inline:4px}
+.app .article-translation [role=status]:empty{display:none}
+.app .nexus-row .public-text{user-select:none;white-space:normal}
+@media(max-width:960px){.app .mods-panel .heading .tools{gap:8px}.app .auto-translate{gap:5px;font-size:12px}}

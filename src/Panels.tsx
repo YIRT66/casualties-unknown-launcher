@@ -1,3 +1,5 @@
+import { AutoTranslation, PublicText } from './Translation'
+import { cached, publicData } from './CatalogCache'
 import { Choice } from './Choice'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import type { Actions } from './main'
@@ -6,7 +8,7 @@ import { ArrowSquareOut, ArrowsClockwise, Check, CloudArrowDown, Cube, Desktop, 
 import './panels.css'
 import { Profile, Settings, record } from './Preferences'
 import { Nexus } from './Nexus'
-import { VersionsExtra, officialIcon } from './VersionsExtra'
+import { Versions } from './Versions'
 
 export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -23,67 +25,7 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
   </dialog>
 }
 
-function Versions({game, games, task, go, choose, action, refresh}: Actions) {
-  const [mode, setMode] = useState<'zip'|'url'>()
-  const [name, setName] = useState('')
-  const [url, setUrl] = useState('')
-  function add(type: 'zip'|'url'|'folder') {
-    setMode(undefined)
-    void task(type === 'url' ? '正在下载游戏' : '添加游戏版本', async () => {
-      const id = await call<string|null>('add_game', {mode: type, name: name.trim(), url: url.trim() || null})
-      if (id) {
-        await refresh()
-        choose(id)
-        if(type!=='folder') record(name,'独立版本','已安装')
-        setName(''); setUrl('')
-        return '已切换到添加的游戏版本'
-      }
-    })
-  }
-  return <>
-    <div className="heading"><h2>版本下载</h2><div className="tools">
-      <button className="outline" onClick={() => void task('正在检测', async () => {await refresh(); return '已刷新游戏目录'})}><ArrowsClockwise/>重新检测</button>
-      <button className="primary" onClick={() => add('folder')}><Plus weight="bold"/>添加本地版本</button>
-    </div></div>
-    <div className="scroll">
-      {games.map(g => <div className={'row version-row' + (game.id === g.id ? ' chosen' : '')} key={g.id}>
-        <img className="game-tile" src={officialIcon(g.id)} alt=""/>
-        <div className="details">
-          <h3>{g.name}{g.loader && <small>{g.loader}</small>}</h3>
-          <p title={g.path || ''}>{g.path ? versionText(g) + '  ·  ' + g.path : g.id === '4576490' ? '安装或更新需要 Steam 账号拥有该游戏' : '免费试玩，由 Steam 客户端下载'}</p>
-          {!g.path && g.progress !== null && <progress max="100" value={g.progress}/>}
-        </div>
-        {g.path ? <>
-          <button className="outline" onClick={()=>{choose(g.id);go("profile")}}>版本设置</button><button className="icon" title="打开游戏目录" onClick={() => action('folder',g)}><FolderOpen/></button>
-          <button className={game.id === g.id ? 'selected' : 'outline'} onClick={() => {choose(g.id); go('home')}}>
-            {game.id === g.id && <Check weight="bold"/>}{game.id === g.id ? '当前版本' : '切换版本'}
-          </button>
-        </> : <>
-          <button className="icon" title="查看 Steam 商店" onClick={() => action('store',g)}><ArrowSquareOut/></button>
-          <button className="outline" disabled={g.progress !== null} onClick={() => action('install',g)}><DownloadSimple/>{g.progress !== null ? g.progress + '%' : 'Steam 安装'}</button>
-        </>}
-      </div>)}
-      <VersionsExtra task={task} refresh={refresh} choose={choose} go={go}/>
-      <h3 className="section-title">独立版本</h3>
-      <div className="row source">
-        <img className="game-tile" src="/mark.png" alt=""/>
-        <div className="details"><h3>游戏压缩包</h3><p>每个版本使用独立目录，保留已有文件。</p></div>
-        <button className="outline" onClick={() => setMode('zip')}><Archive/>导入 ZIP</button>
-        <button className="outline" onClick={() => setMode('url')}><Link/>从链接下载</button>
-      </div>
-    </div>
-    {mode && <Dialog title={mode === 'zip' ? '导入游戏压缩包' : '下载独立版本'} close={() => setMode(undefined)}>
-      <form onSubmit={e => {e.preventDefault(); add(mode)}}>
-        <label>版本名称<input required value={name} maxLength={55} onChange={e => setName(e.target.value)} placeholder="例如 试玩版 5.1" autoFocus/></label>
-        {mode === 'url' && <label>游戏 ZIP 直链<input type="url" required pattern="https://.+" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://"/></label>}
-        <p>请选择可信、有权使用的游戏包。接下来会让你选择安装位置，解压后不会自动运行。</p>
-        <div className="buttons"><button type="button" className="outline" onClick={() => setMode(undefined)}>取消</button><button type="submit" className="primary">{mode === 'zip' ? '选择文件' : '选择安装位置'}</button></div>
-      </form>
-    </Dialog>}
-  </>
-}
-
-let catalogCache: Pack[] | undefined
+let thunderReady=false
 async function getCatalog() {
   if (desktop) return call<Pack[]>('catalog')
   // 浏览器预览只有公开目录的读取权限。所有安装操作必须通过桌面端。
@@ -101,23 +43,24 @@ function Mods(state: Actions) {
   const {game, games, choose, go, action, task, refresh} = state
   const [source,setSource] = useState(sessionStorage.nexusSearch ? 'nexus' : localStorage.source || 'nexus')
   function localSettings(){sessionStorage.profileTab='3';go('profile')}
-  const [packs, setPacks] = useState<Pack[]>(catalogCache ?? [])
+  const [packs, setPacks] = useState<Pack[]>(()=>cached<Pack[]>('thunder')?.value ?? [])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
   const [plan, setPlan] = useState<{pack:Pack; items:Pack[]}>()
   const [category, setCategory] = useState('')
   const selected = game.id
-  async function reload() {
+  async function reload(force=true) {
     setLoading(true); setError('')
-    try { catalogCache = await getCatalog(); setPacks(catalogCache) }
+    try { setPacks(await publicData('thunder',async()=>{const list=await getCatalog();thunderReady=true;return list},600000,force)) }
     catch (e) {setError(message(e))}
     finally {setLoading(false)}
   }
-  useEffect(() => { if (source === 'thunder' && !catalogCache) void reload() }, [source])
+  useEffect(() => { if (source === 'thunder') void reload(false) }, [source])
   function review(pack: Pack) {
     if (!game.path) {go('versions'); return}
     void task('正在检查依赖', async () => {
+      if(!thunderReady){setPacks(await publicData('thunder',async()=>{const list=await getCatalog();thunderReady=true;return list},0,true))}
       const items = await call<Pack[]>('preview', {id:selected,package:pack.id})
       setPlan({pack, items})
     })
@@ -136,7 +79,7 @@ function Mods(state: Actions) {
 
   return <>
     <div className="heading"><h2>模组中心</h2>
-      <div className="tools"><Choice aria-label="下载源" value={source} onChange={choice=>{setSource(choice);setQuery("")}}><option value="nexus">Nexus Mods</option><option value="thunder">Thunderstore</option></Choice><Choice aria-label="模组安装版本" value={selected} onChange={choice=> choose(choice)}>{games.map(g => <option key={g.id} value={g.id}>{g.name}{g.loader ? ' · '+g.loader : ''}</option>)}</Choice></div>
+      <div className="tools"><AutoTranslation/><Choice aria-label="下载源" value={source} onChange={choice=>{setSource(choice);setQuery("")}}><option value="nexus">Nexus Mods</option><option value="thunder">Thunderstore</option></Choice><Choice aria-label="模组安装版本" value={selected} onChange={choice=> choose(choice)}>{games.map(g => <option key={g.id} value={g.id}>{g.name}{g.loader ? ' · '+g.loader : ''}</option>)}</Choice></div>
     </div>
     {source==="nexus" ? <Nexus state={state} local={localSettings}/> : <>
     <div className="bar">
@@ -148,7 +91,7 @@ function Mods(state: Actions) {
           <button className="icon" title="刷新在线目录" disabled={loading} onClick={() => void reload()}><ArrowsClockwise className={loading ? 'spin' : ''}/></button>
       </div>
     </div>
-    <div className="scroll" key={query+category+selected}>        <div className="notice"><span>Thunderstore · {visible.length} 个资源</span><span>{game.loader === 'CML' ? 'CML 兼容模式，部分 BepInEx 插件可能无法运行。' : '安装前请确认作者标注的适用版本。'}</span></div>
+    <div className="scroll cu-transition" key={query+category+selected}>        <div className="notice"><span>Thunderstore · {visible.length} 个资源</span><span>{game.loader === 'CML' ? 'CML 兼容模式，部分 BepInEx 插件可能无法运行。' : '安装前请确认作者标注的适用版本。'}</span></div>
         {error && <div className="empty">{error}<button className="outline" onClick={() => void reload()}>重新加载</button></div>}
         {loading && !packs.length && <div className="empty"><SpinnerGap className="spin"/>正在读取模组目录</div>}
         {!error && !loading && !visible.length && <div className="empty">没有匹配的模组，试试别的关键词。</div>}
@@ -158,7 +101,7 @@ function Mods(state: Actions) {
             <div className="cover"><Cube size={26}/><img loading="lazy" alt="" referrerPolicy="no-referrer" src={'https://ccdn.thunderstore.io/live/repository/icons/'+p.id+'-'+p.version+'.png'} onError={e => e.currentTarget.hidden=true}/></div>
             <div className="details"><h3 title={nice(p.name)}>{nice(p.name)} <small>v{p.version}</small></h3>
               <p className="author">{p.owner}　·　{p.downloads.toLocaleString('zh-CN')} 次下载　·　{bytes(p.bytes)}</p>
-              <p title={p.description}>{p.description}</p></div>
+              <div className="thunder-summary"><PublicText text={p.description}/></div></div>
             <button className="outline" disabled={!!existing} onClick={() => review(p)}>
               {existing ? <Check/> : <CloudArrowDown/>}{existing ? '已安装' : '下载'}
             </button>

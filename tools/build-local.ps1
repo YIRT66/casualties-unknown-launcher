@@ -16,8 +16,9 @@ if (!$loader) { throw '未找到 WebView2Loader.dll，先运行 cargo fetch。' 
 $env:Path = $loader.DirectoryName + ';' + $env:Path
 npm run build
 if ($LASTEXITCODE) { throw '前端构建失败。' }
+$version=(Get-Content -Raw -LiteralPath 'package.json' | ConvertFrom-Json).version
 foreach ($dev in @($true, $false)) {
-    $dest = if ($dev) { 'release\dev' } else { 'release\未知伤亡启动器' }
+    $dest = if ($dev) { "release\v$version\dev" } else { "release\v$version\未知伤亡启动器" }
     $name = if ($dev) { 'CU-Dev.exe' } else { '未知伤亡启动器.exe' }
     $features = if ($dev) { @() } else { @('--features', 'tauri/custom-protocol') }
     cargo build --manifest-path src-tauri/Cargo.toml --locked --release @features

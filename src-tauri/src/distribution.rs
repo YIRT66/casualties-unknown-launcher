@@ -26,7 +26,16 @@ fn address(server:&str,config:&str)->Res<(String,Vec<u8>)>{
     if key.len()!=32{return Err("server.txt 缺少服务器签名公钥，请复制服务器生成的完整文件。".into())}
     Ok((base.to_string(),key))
 }
-fn client()->Res<reqwest::blocking::Client>{
+pub(crate) fn translation_server()->Res<String>{
+    let config=fs::read_to_string(settings()?).map_err(|_|"本机不支持微软离线翻译，且未配置翻译服务器，请切换到 MyMemory。")?;
+    let (url,_)=address("",&config)?;
+    let parsed=reqwest::Url::parse(&url)?;
+    if parsed.scheme()!="https" && !matches!(parsed.host_str(),Some("127.0.0.1"|"localhost")){
+        return Err("微软翻译服务器需要 HTTPS 地址。".into())
+    }
+    Ok(url)
+}
+pub(crate) fn client()->Res<reqwest::blocking::Client>{
     Ok(reqwest::blocking::Client::builder().connect_timeout(Duration::from_secs(8)).timeout(Duration::from_secs(600))
         .redirect(reqwest::redirect::Policy::none()).build()?)
 }
@@ -44,7 +53,7 @@ fn verify(data:&Value,key:&[u8])->Res<Vec<Asset>>{
     }
     Ok(assets)
 }
-fn catalog(server:&str)->Res<(String,Vec<Asset>)>{
+pub(crate) fn catalog(server:&str)->Res<(String,Vec<Asset>)>{
     let config=fs::read_to_string(settings()?).unwrap_or_default();
     let (url,key)=address(server,&config)?;
     fetch(&url,&key)
@@ -65,7 +74,7 @@ pub(crate) fn checksum(path:&Path)->Res<String>{
     loop{let n=reader.read(&mut buf)?;if n==0{break}ctx.update(&buf[..n])}
     Ok(hex::encode(ctx.finish()))
 }
-fn get(url:&str,a:&Asset,path:&Path,app:Option<&AppHandle>)->Res<()>{
+pub(crate) fn get(url:&str,a:&Asset,path:&Path,app:Option<&AppHandle>)->Res<()>{
     transfer::download(&client()?,app,&format!("{url}/v1/files/{}",a.id),path,&a.name,a.size,a.size)?;
     if checksum(path)?!=a.sha256{return Err("文件 SHA-256 校验失败，未安装。".into())}
     Ok(())

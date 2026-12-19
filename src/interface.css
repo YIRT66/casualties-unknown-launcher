@@ -1,5 +1,5 @@
 :root{--bg:15 16 18;--fg:#f5f6f8;--second:#afb3bb;--soft:255 255 255;--line:rgb(255 255 255/.095);--surface:#222428;--raised:#2d3035;--track:#45494f;--muted:var(--second);--border:var(--line);--mint:var(--accent,#82c8ff);--active:color-mix(in srgb,var(--mint) 14%,transparent);--panel-ink:var(--fg);--action:var(--accent,#82c8ff);--action-label:var(--accent-ink,#14212a);--sidepad:clamp(24px,4.5vw,82px);--header:clamp(64px,10.6vh,88px);--footer:clamp(39px,7.6vh,64px);--ui:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
-:root[data-theme=light]{--bg:250 250 252;--fg:#191b20;--second:#595e68;--soft:0 0 0;--line:rgb(20 24 34/.105);--surface:#fff;--raised:#fff;--track:#d3d6db;--mint:color-mix(in srgb,var(--accent,#82c8ff) 51%,#07192e);--action:var(--mint);--action-label:white;--active:color-mix(in srgb,var(--mint) 11%,transparent)}
+:root[data-theme=light]{--bg:255 255 255;--fg:#191b20;--second:#595e68;--soft:0 0 0;--line:rgb(20 24 34/.105);--surface:#fff;--raised:#fff;--track:#d3d6db;--mint:color-mix(in srgb,var(--accent,#82c8ff) 51%,#07192e);--action:var(--mint);--action-label:white;--active:color-mix(in srgb,var(--mint) 11%,transparent)}
 html,body,.app{font-family:var(--ui);color:var(--fg);-webkit-font-smoothing:antialiased}
 .app{background:transparent}
 .app .panel{inset:var(--header) 0 var(--footer);border-radius:0;border:0;max-width:none;box-shadow:none;background:transparent;padding:clamp(14px,3.2vh,35px) var(--sidepad) 9px;color:var(--fg);scrollbar-color:var(--track) transparent}
@@ -41,7 +41,7 @@ footer{height:var(--footer);font-size:13px;color:var(--second);padding-inline:3.
 .app .profile-entry{border-radius:11px;color:#f5f6f8}
 .app .profile-entry:hover{background:#ffffff12;color:white}
 [data-theme=light] .app:not([data-page=home]) .official-brand,[data-theme=light] .settings-page .official{filter:invert(1)}
-[data-theme=light] .app[data-page=home] .shade{background:linear-gradient(90deg,#f9fbfcdd 0%,#f9fbfcc2 27%,#eaf2ff15 70%),linear-gradient(#fff9,transparent 26%,transparent 67%,#fffc),rgb(0 0 0/var(--dark,.14))}
+[data-theme=light] .app[data-page=home] .shade{background:linear-gradient(90deg,#fffffff2 0%,#ffffffd9 27%,#ffffff1c 74%),linear-gradient(#fffe,transparent 29%,transparent 67%,#fffe),rgb(0 0 0/var(--dark,.14))}
 [data-theme=light] .app[data-page=home] :is(.status,nav button,.window-controls,.window-controls small,.profile-entry){color:var(--fg);text-shadow:none}
 [data-theme=light] .app[data-page=home] :is(.official-brand,.steam-title){filter:invert(1)}
 [data-theme=light] .app[data-page=home] h1{filter:none}

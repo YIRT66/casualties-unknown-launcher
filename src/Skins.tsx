@@ -1,3 +1,4 @@
+import {installWithDependencies} from './QuickInstall'
 import { Choice } from './Choice'
 import { useEffect,useState } from 'react'
 import { ask } from './Confirm'
@@ -68,20 +69,11 @@ export function Skins({game,task,go,refresh}:{game:Game;task:Actions['task'];go:
   }
   function details(){sessionStorage.nexusSearch=name;go('mods')}
   async function install(){
-    if(!await ask(name+'\n目标版本　'+game.name+'\n'+(multi?'需要 Krokosha 联机模组。优先使用分发服务器，其次使用自己的 N 网下载权限。':'作者针对 BepInEx 5 和游戏 1.0.2 发布。其他版本或 CML 兼容性需实测。已有内置换肤功能时请避免重复安装。'),'安装皮肤模组','下载安装'))return
-    void task('正在获取皮肤插件',async()=>{
+    void task('正在检查依赖',async()=>{
       const asset=await getFeed().then(f=>f.assets.find(a=>a.kind==='mod'&&a.modId===modId&&a.fileId===file)).catch(()=>undefined)
-      if(asset)await call('server_install',{id:game.id,asset,server:localStorage.server||''})
-      else if(!multi)await call('upstream_file',{id:game.id,modId,file,saveOnly:false})
-      else{
-        if(!await call<boolean>('nexus_credentials')){details();return '服务器尚未收录此版本，已打开作者的模组条目。'}
-        try{await call('nexus_install',{id:game.id,modId,file})}
-        catch(e){
-          if(!message(e).includes('直下权限'))throw e
-          details()
-          return '联机换肤暂未入库，账号也没有直下权限。可查看作者文件页，或切换到多角色换肤。'
-        }
-      }
+      if(multi&&!asset&&!await call<boolean>('nexus_credentials')){details();return '服务器尚未收录此版本，已打开作者的模组条目。'}
+      const main=asset?{source:'server' as const,asset}:{source:multi?'nexus' as const:'author' as const,id:modId,file}
+      if(!await installWithDependencies(game,modId,name,main))return
       await refresh();rescan(v=>v+1);record(name,game.name,'已安装');return '已安装皮肤插件。'
     })
   }
@@ -91,12 +83,12 @@ export function Skins({game,task,go,refresh}:{game:Game;task:Actions['task'];go:
   function range(k:'cache'|'backups'|'interval',label:string,min:number,max:number,unit:string,step=1){
     return <div className="setting"><div><h3>{label}</h3></div><Range label={label} min={min} max={max} value={options[k]} unit={unit} step={step} change={v=>edit({...options,[k]:v})}/></div>
   }
-  return <div className="skins">
+  return <div className="skins cu-transition" key={mode}>
     <div className="tools wrap"><Segmented label="皮肤模组" value={mode} values={[['multi','联机换肤'],['player','多角色换肤']]} change={v=>{setMode(v);pick(1)}}/>
       <button className="icon" title="刷新皮肤槽位" onClick={()=>rescan(v=>v+1)}><ArrowsClockwise/></button></div>
     <div className="setting"><div><h3>{name}</h3><p>{multi?'N 网 #74 · 热门联机换肤，依赖 Krokosha 联机模组。':'N 网 #15 · 支持 Expie、Milky 和 Dune 独立槽位。'}</p>
       {data && <p>{data.installed?'已检测到启用的独立插件':'未检测到启用的独立插件，可先准备皮肤和配置。'}</p>}</div>
-      <div className="tools wrap"><button className="outline" onClick={details}>模组详情</button>{!data?.installed && <button className="primary" disabled={!game.path || !['CML','BepInEx'].includes(game.loader)} onClick={()=>void install()}><DownloadSimple/>安装</button>}</div></div>
+      <div className="tools wrap"><button className="outline" onClick={details}>模组详情</button>{!data?.installed && <button className="primary" disabled={!game.path || game.loader==='冲突'} onClick={()=>void install()}><DownloadSimple/>安装</button>}</div></div>
     {error && <p>{error}</p>}
     {data && <>
       <div className="bar skin-heading"><h3>皮肤槽位</h3>{!multi && <Segmented label="角色" value={species} values={[['Exp','Expie'],['Milky','Milky'],['Dune','Dune']]} change={v=>{setSpecies(v);pick(1)}}/>}</div>

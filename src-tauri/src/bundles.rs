@@ -20,7 +20,7 @@ fn add_tree(zip:&mut zip::ZipWriter<fs::File>,path:&Path,rel:&str,depth:u8,left:
     }
     Ok(())
 }
-fn config_dirs(game:&Game)->&'static [&'static str]{
+pub(crate) fn config_dirs(game:&Game)->&'static [&'static str]{
     if game.loader=="CML"{&["CML/bepinex/config","CML/mod-settings"]}else{&["BepInEx/config"]}
 }
 fn export(game:&Game,dest:&Path,configs:bool)->Res<()>{
@@ -66,13 +66,18 @@ fn config_moves(root:&Path,dir:&Path,target:&Path,depth:u8,moves:&mut Vec<(PathB
 }
 fn import(game:&Game,src:&Path,configs:bool)->Res<()>{
     let root=game.root()?;
-    let plugins=game.plugins()?;
-    safe_path(root,&plugins)?;
     let stage=tempfile::tempdir_in(root)?;
     let tmp=stage.path();
     transfer::unpack(src,tmp,Kind::Game)?;
     let m=json_file(&tmp.join("cu-pack.json")).map_err(|_|"未找到有效的 CU 整合包清单。")?;
-    if m["schema"]!=1 || m["loader"]!=game.loader{return Err("整合包的格式或加载器与当前版本不符。".into())}
+    if m["schema"]!=1{return Err("请使用新版整合包导入入口。".into())}
+    apply_mods(game,tmp,&m,configs)
+}
+pub(crate) fn apply_mods(game:&Game,tmp:&Path,m:&serde_json::Value,configs:bool)->Res<()>{
+    let root=game.root()?;
+    let plugins=game.plugins()?;
+    safe_path(root,&plugins)?;
+    if m["loader"]!=game.loader{return Err("整合包的格式或加载器与当前版本不符。".into())}
     let names=m["mods"].as_array().ok_or("整合包缺少模组列表。")?;
     if names.is_empty() || names.len()>2000{return Err("整合包模组数量无效。".into())}
     let mut moves=vec![];
@@ -89,6 +94,11 @@ fn import(game:&Game,src:&Path,configs:bool)->Res<()>{
             let p=tmp.join("config").join(dir);
             if p.is_dir(){config_moves(root,&p,&root.join(dir),12,&mut moves)?}
         }
+    }
+    if m["schema"]==2 && game.loader=="BepInEx" && names.iter().any(|v|v.as_str().is_some_and(|n|n.eq_ignore_ascii_case("Together"))){
+        let rel="BepInEx/patchers/CT_AutoUpdateApplier.dll";
+        let src=tmp.join("extras").join(rel);
+        if src.is_file(){safe_path(root,&root.join(rel))?;moves.push((src,root.join(rel)))}
     }
     packs::commit(moves)
 }

@@ -14,8 +14,9 @@ pub fn browse(query:&str, sort:&str, page:u32)->Res<Value> {
     };
     let gql=format!(r#"query {{ mods(filter:{{gameDomainName:[{{value:"{DOMAIN}",op:EQUALS}}],adultContent:[{{value:false,op:EQUALS}}]{name}}},sort:{{{field}:{{direction:DESC}}}},count:20,offset:{}) {{ totalCount nodes {{ modId name author summary version downloads endorsements pictureUrl category updatedAt }} }} }}"#,page*20);
     let resp=transfer::client()?.post(format!("{API}/v2/graphql"))
-        .header("Content-Type","application/json").body(json!({"query":gql}).to_string())
-        .timeout(Duration::from_secs(25)).send()?.error_for_status()?;
+        .header("Content-Type","application/json").header("application-name","CU Launcher")
+        .header("application-version",env!("CARGO_PKG_VERSION")).body(json!({"query":gql}).to_string())
+        .timeout(Duration::from_secs(12)).send()?.error_for_status()?;
     let data:Value=serde_json::from_reader(resp.take(4*1024*1024))?;
     let result=&data["data"]["mods"];
     if !result["nodes"].is_array() {return Err("Nexus Mods 暂时无法返回目录，请刷新重试。".into())}

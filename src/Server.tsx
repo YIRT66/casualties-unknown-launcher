@@ -1,3 +1,4 @@
+import { publicData } from './CatalogCache'
 import repository from '../github.txt?raw'
 import { Toggle } from './Controls'
 import { GithubLogoIcon } from '@phosphor-icons/react/GithubLogo'
@@ -6,15 +7,18 @@ import { call, desktop, message, bytes } from './api'
 import type { Task } from './main'
 export type Asset={kind:'mod'|'game'|'client'|'cml';id:string;name:string;version:string;sha256:string;size:number;modId?:number;fileId?:number;notes?:string}
 type Feed={assets:Asset[];url:string}
-export const current='0.1.0'
-export const getFeed=()=>call<Feed>('server_feed',{server:localStorage.server||''})
+export const current='0.1.1'
+export const getFeed=(force=false)=>{
+  const server=localStorage.server||''
+  return publicData('session:feed:'+server,()=>call<Feed>('server_feed',{server}),30000,force)
+}
 type Release={tag:string;version:string;newer:boolean;notes:string;size:number}
 export const repo=repository.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'')
 export const updates=()=>call<Release|null>('github_release',{op:'check'})
 export function GitHubLink({author=false,task}:{author?:boolean;task:Task}){
-  const target=author?repo.split('/')[0]:repo+'/releases'
+  const target=author?'YIRT66':repo+'/releases'
   const label=author?'GitHub 主页':'GitHub 发布页'
-  return <button className="outline" disabled={!repo} title={repo?'https://github.com/'+target:'等待首次发布时关联 GitHub'} onClick={()=>{
+  return <button className="outline" disabled={!author&&!repo} title={author||repo?'https://github.com/'+target:'等待首次发布时关联 GitHub'} onClick={()=>{
     if(!desktop){window.open('https://github.com/'+target,'_blank','noopener');return}
     void task('打开 GitHub',async()=>{await call('github_release',{op:author?'author':'releases'})})
   }}><GithubLogoIcon size={17} weight="fill"/>{label}</button>
@@ -36,7 +40,7 @@ export function ServerSettings({task}:{task:Task}){
   }
   function checkResources(){
     setStatus('正在连接资源服务器…')
-    void getFeed().then(f=>setStatus(f.url+' · '+f.assets.filter(a=>a.kind==='mod').length+' 个模组文件')).catch(e=>setStatus(message(e)))
+    void getFeed(true).then(f=>setStatus(f.url+' · '+f.assets.filter(a=>a.kind==='mod').length+' 个模组文件')).catch(e=>setStatus(message(e)))
   }
   useEffect(()=>{if(desktop && auto && repo)checkUpdates()},[])
   return <>

@@ -13,7 +13,7 @@ const apiKey=process.env.NEXUS_API_KEY?.trim()
 if(!apiKey)throw Error('请先在服务器当前会话配置 NEXUS_API_KEY，或将已授权 ZIP 直接放进 files。')
 const base='https://api.nexusmods.com/v1/games/scavprototype/mods/'+mod+'/files/'+file
 async function query(path){
-  const r=await fetch(path,{headers:{apikey:apiKey,'application-name':'CU Launcher publisher','application-version':'0.1.0'},redirect:'error',signal:AbortSignal.timeout(30000)})
+  const r=await fetch(path,{headers:{apikey:apiKey,'application-name':'CU Launcher publisher','application-version':'0.1.1'},redirect:'error',signal:AbortSignal.timeout(30000)})
   if(!r.ok)throw Error('Nexus Mods 未授权本次请求或服务不可用，HTTP '+r.status)
   return r.json()
 }

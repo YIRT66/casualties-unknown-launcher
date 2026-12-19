@@ -1,3 +1,8 @@
+import { TrayArrowDownIcon } from '@phosphor-icons/react/TrayArrowDown'
+import { configureTray } from './api'
+import { setLanguage } from './locale'
+import { ReviewHost } from './QuickInstall'
+import { Setup } from './Setup'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
@@ -5,6 +10,7 @@ import { listen } from '@tauri-apps/api/event'
 import { Cavern } from './Ambience'
 import { call, desktop, win, initialGames, versionText, message, bytes, type Game, type Page, type Progress } from './api'
 import { House, DownloadSimple, PuzzlePiece, GearSix, Minus, Square, X, Play, CaretDown, FolderOpen, Check, Desktop, SteamLogo, SpinnerGap, WarningCircle, Plus, CheckCircle } from './icons'
+import { warmMods } from './Nexus'
 import { Panels } from './Panels'
 import '@fontsource/silkscreen/latin-400.css'
 import './style.css'
@@ -16,6 +22,7 @@ import { PluginHome } from './Plugins'
 import './finish.css'
 import { applyTheme, ThemeControl } from './Controls'
 import './interface.css'
+import './flow.css'
 import { ask, ConfirmHost } from './Confirm'
 import { fault, type Run } from './Diagnostics'
 
@@ -36,6 +43,7 @@ function App() {
   const [page, setPage] = useState<Page>('home')
   const [games, setGames] = useState<Game[]>(initialGames)
   const [id, setId] = useState(localStorage.remember !== 'false' && localStorage.gameId || initialGames[0].id)
+  const preferPack=useRef(true)
   const [loading, setLoading] = useState(desktop)
   const [busy, setBusy] = useState('')
   const [progress, setProgress] = useState<Progress>()
@@ -49,12 +57,21 @@ function App() {
   const [profileRev,reopenProfile]=useState(0)
   const [,rerender]=useState(0)
   useEffect(()=>{
-    const changed=()=>rerender(n=>n+1)
+    let close=localStorage.trayClose
+    const changed=()=>{
+      rerender(n=>n+1)
+      if(desktop&&close!==localStorage.trayClose){
+        close=localStorage.trayClose
+        void configureTray().catch(e=>{localStorage.trayClose='false';notify(message(e),true)})
+      }
+    }
+    if(desktop)void configureTray().catch(e=>{if(close==='true'){localStorage.trayClose='false';notify(message(e),true)}})
     window.addEventListener('preferences',changed)
     if(desktop && repo && localStorage.autoUpdate!=='false')void updates().then(r=>{
       if(r?.newer)setUpdateVersion(r.tag)
     }).catch(()=>{})
-    return ()=>window.removeEventListener('preferences',changed)
+    const warm=window.setTimeout(warmMods,1400)
+    return ()=>{clearTimeout(warm);window.removeEventListener('preferences',changed)}
   },[])
   const reduced = useReducedMotion() || !motionOn
   const timer = useRef<number>(0)
@@ -72,6 +89,8 @@ function App() {
   const refresh = useCallback(async () => {
     if (!desktop) return initialGames
     const list = await call<Game[]>('inventory')
+    if(preferPack.current && list[0]?.id.startsWith('local-pack-'))setId(list[0].id)
+    preferPack.current=false
     setGames(list)
     return list
   }, [])
@@ -143,7 +162,7 @@ function App() {
   }
   return <MotionConfig reducedMotion={reduced ? 'always' : 'never'} transition={transition}>
     <div className={'app' + (reduced ? ' still' : '')} data-page={page}>
-      <Media/><ConfirmHost/>
+      <Media/><ConfirmHost/><ReviewHost/>
       <Cavern animated={!reduced}/>
       <div className={'dimmer' + (page === 'home' ? '' : ' show')} />
       <header data-tauri-drag-region>
@@ -159,9 +178,10 @@ function App() {
         <div className="window-controls">
           <ThemeControl compact/>
           {desktop ? <>
+            <button title="隐藏到系统托盘" aria-label="隐藏到系统托盘" onClick={()=>void configureTray(true).catch(e=>notify(message(e),true))}><TrayArrowDownIcon/></button>
             <button title="最小化" onClick={() => void win?.minimize()}><Minus/></button>
             <button title="最大化或还原" onClick={() => void win?.toggleMaximize()}><Square size={15}/></button>
-            <button title="关闭" className="close" onClick={() => void win?.close()}><X/></button>
+            <button title={localStorage.trayClose==='true'?'关闭到系统托盘':'关闭'} className="close" onClick={() => void win?.close()}><X/></button>
           </> : <small>开发预览</small>}
         </div>
       </header>
@@ -218,10 +238,32 @@ function App() {
         <button className="icon" aria-label="收起问题提示" onClick={()=>setProblem(undefined)}><X/></button>
       </div>}
       {busy && <div className="blocker" role="status"><div className="busy"><SpinnerGap className="spin"/>{busy}
-        {progress && <><span>{progress.label} · {bytes(progress.done)} {progress.total > 0 && '/ ' + bytes(progress.total)}</span><progress value={progress.total ? progress.done : undefined} max={progress.total || 1}/></>}
+        {progress && <TransferStatus progress={progress}/>}
+        {desktop && <button className="link" onClick={()=>void configureTray(true).catch(()=>win?.minimize())}><TrayArrowDownIcon/>隐藏到托盘</button>}
       </div></div>}
     </div>
   </MotionConfig>
 }
+function TransferStatus({progress:p}:{progress:Progress}) {
+  const pct=p.finished?100:p.total?Math.min(p.pack?99:100, Math.floor(100*p.done/p.total)):undefined
+  return <div className="transfer-status">
+    <div><span>{p.label}</span><b>{pct!==undefined?pct+'%':''}</b></div>
+    <progress value={pct} max={100} aria-label={p.label}/>
+    {p.total>0&&<small>{bytes(p.done)} / {bytes(p.total)}</small>}
+  </div>
+}
+
+function Root(){
+  const [setup,open]=useState(localStorage.setupComplete!=='true')
+  useEffect(()=>{
+    const start=()=>open(true)
+    window.addEventListener('setup',start)
+    return ()=>window.removeEventListener('setup',start)
+  },[])
+  if(setup)return <Setup close={()=>open(false)}/>
+  return <App/>
+}
 applyTheme()
-createRoot(document.getElementById('root')!).render(<App/>)
+void setLanguage(localStorage.language).catch(()=>setLanguage('zh-CN')).then(()=>{
+  createRoot(document.getElementById('root')!).render(<Root/>)
+})

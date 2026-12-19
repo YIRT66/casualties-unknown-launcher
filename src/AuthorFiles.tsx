@@ -1,3 +1,4 @@
+import {installWithDependencies} from './QuickInstall'
 import { ask } from './Confirm'
 import { call, type Game } from './api'
 import type { Actions } from './main'
@@ -17,10 +18,13 @@ export async function fetchAuthorFile(state:Actions,r:Release,saveOnly:boolean,l
   const {game,go,task,refresh}=state
   if(!saveOnly){
     if(!game.path){go('versions');return}
-    if(!['CML','BepInEx'].includes(game.loader)){sessionStorage.profileTab='5';go('profile');return}
     if(wrongVersion(game,r))return
-    const warning=game.loader==='CML'?'\n作者面向 BepInEx 发布，CML 兼容性需在游戏内确认。':''
-    if(!await ask(r.name+' '+r.version+'\n'+r.note+'\n安装到 '+game.name+' · '+game.loader+'\n下载自作者 GitHub，校验通过后安装。'+warning,'安装模组','下载安装'))return
+    await task('正在检查依赖',async()=>{
+      if(!await installWithDependencies(game,r.modId,r.name+' '+r.version,{source:'author',id:r.modId,file:r.fileId}))return
+      record(r.name,game.name,'已安装 · GitHub');await refresh();local()
+      return '已安装到 '+game.name
+    })
+    return
   }
   void task(saveOnly?'正在下载作者文件':'正在下载并安装',async()=>{
     const title=r.name+' '+r.version
@@ -46,7 +50,7 @@ export function AuthorFiles({state,query,local}:{state:Actions;query:string;loca
       <div className="details"><h3>{r.name} <small>{r.version}</small></h3><p>{r.note}</p></div>
       <div className="tools"><button className="outline" onClick={()=>void fetchAuthorFile(state,r,true,local)}>仅下载</button>
       <button className="primary" disabled={wrongVersion(game,r)} onClick={()=>void fetchAuthorFile(state,r,false,local)}>
-        {wrongVersion(game,r)?'版本不符':!game.path?'安装游戏':!game.loader?'配置加载器':<><DownloadSimple/>下载安装</>}
+        {wrongVersion(game,r)?'版本不符':!game.path?'安装游戏':<><DownloadSimple/>一键安装</>}
       </button></div>
     </div>)}
     {!list.length && <div className="empty">没有匹配的作者直下文件。</div>}

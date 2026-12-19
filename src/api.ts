@@ -4,13 +4,14 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 export type LocalMod = { name: string; enabled: boolean; kind: string; marker: boolean }
 export type Game = {
   id: string; name: string; path: string | null; build: string; loader: string;
-  progress: number | null; mods: LocalMod[]
+  progress: number | null; mods: LocalMod[]; manifest?:string
 }
 export type Pack = {
   id: string; name: string; owner: string; version: string; description: string;
   downloads: number; bytes: number; dependencies: string[]; categories: string[]
 }
-export type Progress = { label: string; done: number; total: number }
+export type Progress = { label: string; done: number; total: number; pack?: boolean; finished?:boolean }
+export const configureTray = (hide=false) => call<void>('tray_options',{onClose:localStorage.trayClose==='true',hide})
 export type Page = 'home' | 'versions' | 'mods' | 'settings' | 'profile'
 export const desktop = isTauri()
 export const win = desktop ? getCurrentWindow() : null

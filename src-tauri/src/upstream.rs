@@ -72,6 +72,14 @@ pub(crate) fn import_known(game:&Game,stage:&Path,archive:&Path)->Res<bool>{
     install(game,stage,archive,&src)?;
     Ok(true)
 }
+pub(crate) fn stage(app:Option<&AppHandle>,game:&Game,id:u32,file:u32)->Res<()> {
+    check_version(game,id,file)?;
+    let src=source(id,file)?;
+    let dir=tempfile::tempdir_in(game.root()?)?;
+    let path=dir.path().join(src.name);
+    download(&src,&path,app)?;
+    install(game,dir.path(),&path,&src)
+}
 fn save_download(file:&Path,folder:&Path,src:&Source)->Res<String>{
     fs::create_dir_all(folder)?;
     let target=folder.join(src.name);

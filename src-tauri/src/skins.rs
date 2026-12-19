@@ -22,6 +22,9 @@ pub(crate) fn installed(game:&Game,mode:&str)->bool{
         let n=name.to_ascii_lowercase().replace(['-','_',' '],"");
         if mode=="player"{n=="bodyspritereplacer.dll" || n=="playerspritereplacer.dll"}else{n.contains("multiplayerspritereplacer") && n.ends_with(".dll")}
     };
+    contains_plugin(game,check)
+}
+pub(crate) fn contains_plugin(game:&Game,check:impl Fn(&str)->bool)->bool{
     for m in game.mods.iter().filter(|m|m.enabled) {
         if check(&m.name){return true}
         let Ok(plugins)=game.plugins() else{continue};

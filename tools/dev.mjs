@@ -1,11 +1,12 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 process.chdir(root)
-const binary = join(root, 'release', 'dev', 'CU-Dev.exe')
+const version = JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version
+const binary = join(root, 'release', 'v'+version, 'dev', 'CU-Dev.exe')
 const address = 'http://127.0.0.1:43217/'
 async function serving() {
   let response

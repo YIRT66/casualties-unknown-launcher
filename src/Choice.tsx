@@ -33,6 +33,7 @@ export function Choice({value,onChange,children,disabled,title,className,'aria-l
   useLayoutEffect(()=>{
     if(!open || !box.current || !trigger.current)return
     const menu=box.current,button=trigger.current
+    if(menu.hasAttribute('popover') && !menu.matches(':popover-open'))menu.showPopover()
     const place=()=>{
       const r=button.getBoundingClientRect()
       const gap=6,edge=10
@@ -59,7 +60,11 @@ export function Choice({value,onChange,children,disabled,title,className,'aria-l
     }
   },[open])
   useLayoutEffect(()=>{
-    if(open)box.current?.querySelector<HTMLElement>('[data-cursor=true]')?.scrollIntoView({block:'nearest'})
+    const menu=box.current,item=menu?.querySelector<HTMLElement>('[data-cursor=true]')
+    if(!open||!menu||!item)return
+    const r=item.getBoundingClientRect(),bounds=menu.getBoundingClientRect()
+    if(r.top<bounds.top+5)menu.scrollTop-=bounds.top+5-r.top
+    else if(r.bottom>bounds.bottom-5)menu.scrollTop+=r.bottom-bounds.bottom+5
   },[open,cursor])
   function keyboard(e:KeyboardEvent<HTMLButtonElement>){
     if(e.key==='Tab'){show(false);return}
@@ -92,7 +97,7 @@ export function Choice({value,onChange,children,disabled,title,className,'aria-l
       title={title||current?.label} disabled={disabled||!list.length} onClick={toggle} onKeyDown={keyboard}>
       <span>{current?.label}</span><CaretDown size={14} weight="bold"/>
     </button>
-    {open && createPortal(<div className="cu-menu" ref={box} role="listbox" aria-label={label||title} id={id} onMouseDown={e=>e.preventDefault()}>
+    {open && createPortal(<div className="cu-menu" popover={typeof HTMLElement!=='undefined'&&'showPopover' in HTMLElement.prototype?'manual':undefined} ref={box} role="listbox" aria-label={label||title} id={id} onMouseDown={e=>e.preventDefault()}>
       {list.map((item,i)=><div key={i}>
         {item.group && item.group!==list[i-1]?.group && <div className="cu-group">{item.group}</div>}
         <div id={id+'-'+i} role="option" aria-selected={i===index} data-cursor={cursor===i}

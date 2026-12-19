@@ -3,7 +3,7 @@ use std::{fs,io::Write,path::PathBuf,ptr::{null,null_mut}};
 use tauri::{AppHandle,Manager};
 use windows_sys::Win32::{Foundation::LocalFree,Security::Cryptography::{CryptProtectData,CryptUnprotectData,CRYPT_INTEGER_BLOB,CRYPTPROTECT_UI_FORBIDDEN}};
 
-fn transform(input:&[u8],seal:bool)->Res<Vec<u8>>{
+pub(crate) fn transform(input:&[u8],seal:bool)->Res<Vec<u8>>{
     if input.is_empty() || input.len()>16384{return Err("密钥格式不正确。".into())}
     let data=CRYPT_INTEGER_BLOB{cbData:input.len() as u32,pbData:input.as_ptr().cast_mut()};
     let mut out=CRYPT_INTEGER_BLOB{cbData:0,pbData:null_mut()};
