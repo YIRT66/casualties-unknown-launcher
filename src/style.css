@@ -1,0 +1,74 @@
+:root{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#eff6f5;color-scheme:dark;--mint:var(--accent,#c3ee78);--muted:#b0bfb5;--border:#dff0ce27;--deep:#121d18;--mono:Consolas,monospace;--pixel:Silkscreen,monospace}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:background .18s,color .18s,border-color .18s,transform .18s,filter .18s}
+button:disabled{cursor:default;opacity:.52}
+button:not(:disabled):active{filter:brightness(.94)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+h1,h2,h3,p{margin:0}svg{flex:none}
+.app,.cavern,.dimmer,.shade,.art,canvas{position:absolute;inset:0;overflow:hidden}
+.app{isolation:isolate;min-height:480px}
+.cavern,.dimmer{z-index:-2;pointer-events:none}
+.cavern{background:#0c160e}
+.art{width:100%;height:100%;transform:scaleX(-1);background:url('/steam-hero.jpg') left center / cover;animation:arrive 1.5s ease-out}
+@keyframes arrive{from{transform:scale(-1.035,1.035);opacity:.45}}
+.shade{background:linear-gradient(180deg,#090c08a8,transparent 18%,transparent 73%,#050806ce),linear-gradient(90deg,#080e0de8 0%,#080f0bc4 27%,#07110900 59%)}
+.dimmer{z-index:-1;background:#090e0bc4;backdrop-filter:blur(13px);opacity:0;transition:opacity .32s}
+.dimmer.show{opacity:1}
+header,footer{position:absolute;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 3.1vw;z-index:4}
+header{height:clamp(62px,10.5vh,86px);top:0;gap:12px}
+.brand{gap:0;font:normal clamp(15px,1.63vw,24px) var(--pixel);color:var(--mint);letter-spacing:-.09em}
+.brand span{color:#f1f5f4;margin-left:.4em}
+.brand img{width:clamp(32px,3.3vw,49px);image-rendering:pixelated;margin-right:12px}
+nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;display:flex;align-items:center;gap:clamp(18px,3.6vw,70px)}
+nav button{height:100%;position:relative;font-weight:600;font-size:clamp(14px,1.34vw,20px);letter-spacing:.05em;color:#ecede7;text-shadow:0 1px 4px #001426}
+nav button:hover,nav [aria-current],.status button:hover{color:var(--mint)}
+nav i{height:3px;position:absolute;bottom:13%;width:100%;background:var(--mint);box-shadow:0 0 10px #c3ee784f}
+.window-controls{display:flex;margin-right:-1vw;color:#deeef5}
+.window-controls button{height:34px;width:clamp(34px,3.55vw,55px);font-size:19px;border-radius:5px}
+.window-controls button:hover{background:#e7ffff23}
+.window-controls button.close:hover{background:#b7444a;color:white}
+.window-controls small{font-size:13px;color:#d1e9ef;margin-right:1vw}
+.home{position:absolute;left:7.2vw;top:50.5%;width:clamp(304px,min(35vw,60vh),680px);translate:0 -50%}
+.home h1{width:100%;filter:drop-shadow(0 7px 0 #05090280);animation:rise .72s both}
+.home h1 img{display:block;width:100%;image-rendering:pixelated}
+.subtitle{display:flex;justify-content:space-between;align-items:center;font-family:var(--pixel);line-height:1;font-size:clamp(14px,min(1.76vw,3vh),32px);color:var(--mint);margin-top:3.4%;animation:rise .68s .09s both}
+.subtitle span:empty,.subtitle span:nth-child(12){width:.5em}
+.launch-group{width:91%;margin-top:15%;position:relative;animation:rise .66s .19s both}
+@keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.picker{position:relative;z-index:2}
+.version,.folder{border:1px solid #e0f4c344;background:rgba(29,39,32,.82);box-shadow:inset 0 1px #e3ffff08;border-radius:6px}
+.version{width:100%;height:clamp(45px,7.1vh,70px);padding:0 5%;justify-content:flex-start;gap:11px}
+.version b{font-size:clamp(14px,1.38vw,22px);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.version span{font:clamp(12px,1.11vw,18px) var(--mono);color:#b5c3b7;margin-left:auto}
+.version svg:last-child{margin-left:3%;transition:transform .2s}
+.turn{transform:rotate(180deg)}
+.version:hover,.folder:hover,.version[aria-expanded=true]{background:#2a392c;color:#fff;border-color:#c3ee78ad}
+.options{display:grid;position:absolute;bottom:calc(100% + 8px);padding:6px;width:100%;background:#152119fa;border:1px solid #b6e6f136;border-radius:7px;max-height:35vh;overflow-y:auto;box-shadow:0 13px 48px #010a18a3}
+.options button{justify-content:flex-start;padding:13px 10px;border-radius:3px;font-size:14px}
+.options button:hover{background:#c3ee7817}
+.options button:last-child{border-top:1px solid var(--border);color:var(--mint)}
+.options span{overflow:hidden;text-overflow:ellipsis}
+.options small{margin-left:auto;color:var(--muted);font:12px var(--mono)}
+.options svg{color:var(--mint)}
+.launch-row{margin-top:clamp(10px,2vh,20px);display:flex;gap:clamp(10px,1.15vw,20px);height:clamp(58px,9.6vh,103px)}
+.launch{position:relative;isolation:isolate;overflow:hidden;flex:1;border-radius:6px;background:var(--mint);color:#1d2a0c;font-size:clamp(21px,min(2.15vw,3.68vh),38px);font-weight:900;letter-spacing:.12em;gap:6%;box-shadow:inset 0 2px #e9ffb7,inset 0 -5px #769844,0 7px 24px #bdf57817;padding-bottom:4px}
+.launch i{position:absolute;right:-10px;bottom:0;width:24%;height:45%;background:repeating-linear-gradient(-55deg,#51822200 0 6px,#4259272b 6px 11px);clip-path:polygon(0 100%,100% 0,100% 100%)}
+.launch:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 37%,#f6fff870,transparent 63%);translate:-100%;transition:translate .55s}
+.launch:hover:before{translate:100%}
+.launch:hover{filter:brightness(1.09);transform:translateY(-2px)}
+.launch:active{box-shadow:inset 0 -2px #769844}
+.folder{height:100%;aspect-ratio:1}
+.folder:hover svg{color:var(--mint)}
+footer{bottom:0;height:clamp(56px,10.2vh,88px);font-size:clamp(12px,1.18vw,17px);color:#c5cec4}
+.status,.status span{display:flex;align-items:center}
+.status{gap:10px}
+.status i{width:8px;height:8px;background:#94a5b4;border-radius:50%}
+.status i.ready{background:var(--mint);box-shadow:0 0 10px #c3ee7873}
+.status b{height:13px;width:1px;background:#c4edff44;margin:0 7px}
+.still *,.still *::before{animation:none!important;transition:none!important}
+.panel{position:absolute;inset:13% 8% 11%;overflow:auto}
+@media(max-width:990px){nav{gap:23px;left:52%}.home{left:6%}.launch-group{width:95%}.brand img{width:30px;margin-right:7px}.brand{font-size:14px}.version{gap:8px}}
+@media(max-width:790px){nav{gap:16px}.brand span,nav button svg{display:none}.home{left:5%}.window-controls small{font-size:11px}}
+@media(max-width:600px){.brand,.window-controls{display:none}nav{left:50%;width:90%;justify-content:space-between;gap:4px}.home{width:min(80%,350px);left:10%}.launch-group{width:100%}.status b,.status span,.status button{display:none}.panel{inset:12% 4%}.art{background-position:16% center}.shade{background:#01112282}}

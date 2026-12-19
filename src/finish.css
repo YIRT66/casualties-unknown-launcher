@@ -1,0 +1,27 @@
+.app .panel{background:rgb(12 21 18/var(--panel-opacity,.9))}
+.game-tile{width:43px;height:43px;object-fit:cover;border-radius:8px;flex:none}
+.game-mini{width:23px;height:23px;object-fit:cover;border-radius:4px}
+.version-summary img{border-radius:6px}
+.home h1 .steam-title{height:clamp(104px,22vh,224px);image-rendering:auto;object-fit:contain;object-position:left;transform:scale(1.23);transform-origin:44% 50%}
+.app .launch-group{margin-top:7%}
+.historical{margin:0 0 10px;padding:4px 10px 12px}
+.historical p{color:var(--muted);line-height:1.8;margin-top:9px}
+.no-status .status,.no-title .home h1{display:none}
+.app .art,.wallpaper-preview{background-position:var(--focus-x,50%) var(--focus-y,50%);background-size:var(--bg-size,cover);background-repeat:no-repeat}
+.app .art{filter:blur(var(--blur,0px))}
+.wallpaper-preview{height:clamp(100px,20vh,200px);width:100%;border:1px solid var(--border);border-radius:8px;background-image:var(--artwork,url('/steam-hero.jpg'));justify-content:flex-end;align-items:flex-end;padding:14px}
+.wallpaper-preview span{background:#05110ed9;border-radius:5px;padding:8px 14px}
+.app .wallpaper-preview:hover span{color:var(--mint)}
+.settings-page input[type=color]{width:75px;padding:3px 6px;cursor:pointer}
+.widgets{position:fixed;display:grid;gap:10px;left:calc(64vw - 7.2vw);width:29vw;top:50%;transform:translateY(-50%);max-height:58vh;overflow:auto;scrollbar-width:thin}
+.widget{padding:16px 18px;background:#0d1b17df;border:1px solid var(--border);border-left:3px solid var(--mint);justify-content:space-between;border-radius:5px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.widget:hover{background:#11251ef7}
+.widget strong{color:var(--mint);font-size:15px}
+.widget small{display:block;color:#cbd7cf;font-size:13px;line-height:1.75;margin-top:4px}
+.settings-page .field .parameters{min-height:92px}
+.settings-page h3.section-title{margin-top:23px;color:var(--mint)}
+.settings-page .field textarea,.settings-page .field input{user-select:text}
+.app .primary,.app .launch,.app .toggle[aria-checked=true]{color:var(--accent-ink,#172510)}
+.app .toggle[aria-checked=true] i{background:var(--accent-ink,#172510)}
+.app .launch{box-shadow:inset 0 2px #ffffff50,inset 0 -5px #0003,0 7px 24px #1114}
+@media(max-width:950px){.home h1 .steam-title{transform:scale(1.14)}.app .panel{inset-inline:4%;padding:18px}.version-row{gap:9px;flex-wrap:wrap}.version-row .details{min-width:140px}.version-row select{max-width:180px}.version-row .outline,.version-row .primary{padding-inline:10px}.widgets{left:52vw;width:34vw}}

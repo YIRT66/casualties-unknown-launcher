@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "未知伤亡启动器",
+  "version": "0.1.0",
+  "identifier": "com.cu.launcher",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:43217",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "main", "title": "未知伤亡启动器", "width": 1152, "height": 704,
+      "minWidth": 860, "minHeight": 560, "center": true, "decorations": false,
+      "backgroundColor": "#071321", "dragDropEnabled": false
+    }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob: https://staticdelivery.nexusmods.com https://images.nexusmods.com https://ccdn.thunderstore.io https://gcdn.thunderstore.io https://i.postimg.cc https://i.imgur.com https://github.com https://*.githubusercontent.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

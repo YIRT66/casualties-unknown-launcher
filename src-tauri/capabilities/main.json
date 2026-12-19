@@ -1,0 +1,11 @@
+{
+  "identifier": "main-window",
+  "description": "启动器主窗口的标题栏与任务事件",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen", "core:event:allow-unlisten",
+    "core:window:allow-start-dragging", "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize", "core:window:allow-close",
+    "core:window:allow-is-minimized", "core:window:allow-unminimize"
+  ]
+}

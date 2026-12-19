@@ -1,0 +1,46 @@
+.wrap{flex-wrap:wrap}
+.pref-layout{grid-template-columns:clamp(144px,16vw,198px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pref-layout aside{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#72846c66 transparent}
+.pref-layout aside button{padding:clamp(8px,1.6vh,14px) 12px}
+.mod-link,.mod-link>span:last-child{display:flex;align-items:center}
+.mod-link{flex:1;min-width:0;justify-content:space-between;white-space:normal;text-align:left}
+.mod-link>span:first-child{min-width:0;overflow-wrap:anywhere}
+.mod-link>span:last-child{font-size:13px;gap:4px;flex:none;color:var(--muted)}
+.mod-link small{display:block;line-height:1.4}
+.mod-link:hover,.mod-link:hover>span:last-child,.pending,.save-card h3 small,.group-name{color:var(--mint)}
+.pending,.group-name{font-size:13px}
+.local-detail,.save-card,.plugin-editor,.mod-full{animation:rise .24s both}
+.local-detail>.link{margin:0 0 12px}
+.local-detail .row{padding:12px 14px}
+.local-detail .details h3,.local-detail .details p{white-space:normal;overflow-wrap:anywhere}
+.fold{border-bottom:1px solid var(--border);padding:12px 0;font-size:14px;user-select:text}
+.fold summary{color:#d2dfd3;cursor:pointer;line-height:1.6;overflow-wrap:anywhere}
+.fold[open]>summary,.fold summary:hover{color:var(--mint)}
+.fold pre,.mod-text,.local-detail pre,.plugin-help{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 'Microsoft YaHei UI',sans-serif;color:#d1dcd1;user-select:text}
+.fold pre{font:13px/1.75 var(--mono);max-height:260px;overflow:auto;scrollbar-width:thin}
+.config-editor{padding:21px 0}
+.config-editor select{width:100%;max-width:100%;margin:10px 0;padding:6px 10px}
+.editor-bar{gap:7px}
+.editor-bar button{font-size:13px;padding:0 10px}
+.settings-page .field textarea{min-height:210px;tab-size:2;user-select:text;color:#e6f1e7}
+.group-name{margin:20px 0 3px}
+.settings-page .compact-line{padding:12px 0}
+.compact-line p{font-size:12px}
+.compact-line input{width:32%}
+.tabs.shelf{margin:15px 0}
+.save-card{border:1px solid var(--border);background:#d8f3d508;padding:16px 19px;border-radius:8px;margin:0 0 12px}
+.save-card .bar{margin:0}
+.save-card .bar span{font:13px var(--mono);color:var(--muted)}
+.save-card h3{font-size:17px}
+.save-card h3 small{font-size:12px;padding-left:7px}
+.save-facts{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:15px 0 3px}
+.save-facts strong{color:var(--mint);font-size:18px}
+.save-card>.tools{margin-top:14px;gap:8px}
+.archive{margin:0 0 0 auto;color:#e9c2a0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(89px,1fr));gap:6px;margin:10px 0}
+.metrics div{padding:11px 12px;background:#d5ffdf09;display:grid;gap:6px;border-radius:4px}
+.metrics small{color:var(--muted)}
+.metrics strong{font:17px var(--mono)}
+.error,.settings-page p.error{color:#ffbb94}
+@media(max-width:950px){.pref-layout{gap:15px;grid-template-columns:135px minmax(0,1fr)}.save-card{padding:12px}.mod-link>span:last-child{font-size:12px}.pref-layout aside{padding-right:9px}}
+@media(max-width:700px){.pref-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}

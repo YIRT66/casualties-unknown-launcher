@@ -1,0 +1,10 @@
+.diagnostic-summary{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--active);border-radius:14px;margin:0 0 18px}
+.diagnostic-summary>div{flex:1;min-width:0}
+.diagnostic-summary>svg{color:var(--mint)}
+.diagnostics .setting{padding:11px 0}
+.diagnostics .bar{margin:16px 0 6px}
+.diagnostics .fold{padding:9px 0}
+.diagnostics .fold pre{background:rgb(var(--soft)/.045);padding:12px 16px;border-radius:10px}
+.app .fault-notice{display:flex;align-items:center;gap:12px;padding:14px 16px;position:absolute;z-index:7;right:3vw;bottom:clamp(52px,9vh,80px);background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 48px #0003;max-width:min(92vw,620px);font-size:14px}
+.fault-notice>svg{color:var(--mint)}
+.fault-notice p{color:var(--second);overflow-wrap:anywhere;font-size:13px;margin:4px 0 0}

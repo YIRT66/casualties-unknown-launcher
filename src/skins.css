@@ -1,0 +1,13 @@
+.skins>.tools:first-child{margin:18px 0 4px}
+.skins .skin-heading{margin:17px 0 14px}
+.skins .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.slots button{border:1px solid var(--line);border-radius:14px;position:relative;display:flex;flex-direction:column;padding:11px 4px;gap:3px;background:rgb(var(--soft)/.035);font-size:13px}
+.slots button:hover{background:rgb(var(--soft)/.07)}
+.slots button[aria-pressed=true]{border-color:var(--mint);background:var(--active)}
+.slots .skin-image{display:grid;place-items:center;position:relative;height:47px;width:57px;color:var(--second);font-size:21px;margin-bottom:3px}
+.slots .skin-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.slots button>svg{position:absolute;right:8px;top:8px;color:var(--mint)}
+.slots small{color:var(--second);font-size:11px}
+.skin-buttons{margin:17px 0 10px}
+.skins .setting{padding:13px 0}
+@media(max-width:930px){.skins .setting{gap:10px;flex-wrap:wrap}.skins .setting .tools{gap:6px}.slots button{padding:7px 2px}.slots .skin-image{height:35px}}
